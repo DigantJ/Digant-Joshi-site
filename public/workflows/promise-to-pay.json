@@ -1,0 +1,158 @@
+{
+  "name": "Promise-to-Pay Assistant",
+  "nodes": [
+    {
+      "id": "CustomerReply",
+      "name": "Customer Reply",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "payment-reply",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "payment-reply-demo"
+    },
+    {
+      "id": "UnderstandReply",
+      "name": "Understand Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.anthropic.com/v1/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "anthropic-version",
+              "value": "2023-06-01"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 1000,\nsystem: 'Classify a customer reply about an unpaid invoice. It may be English, Hindi or Hinglish. Today is ' + new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'}) + ' (' + new Date().toLocaleDateString('en-US',{weekday:'long',timeZone:'Asia/Kolkata'}) + '). Return only JSON: {\"intent\":\"promise|paid|dispute|stop|unclear\",\"date\":\"YYYY-MM-DD or null\",\"confidence\":0 to 1}. Partial payment offers and vague dates are unclear.',\nmessages: [{ role: 'user', content: String($json.body.message) }] }) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "DecideandSave",
+      "name": "Decide and Save",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "jsCode": "const i = $('Customer Reply').first().json.body;\nconst store = $getWorkflowStaticData('global');\nstore.cases = store.cases || {};\nlet ai = {};\ntry {\n  const t = $input.first().json.content.find(c => c.type === 'text').text;\n  ai = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));\n} catch (e) {}\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });\nconst days = (new Date(ai.date) - new Date(today)) / 86400000;\nlet status = 'needs_owner', reply = 'Thank you. We will get back to you shortly.';\nif (ai.confidence >= 0.7) {\n  if (ai.intent === 'promise' && days >= 0 && days <= 30) {\n    status = 'promised';\n    reply = 'Thank you. We have noted payment by ' + ai.date + ' for invoice ' + i.invoice + '.';\n  } else if (ai.intent === 'paid') {\n    status = 'verify_payment';\n    reply = 'Thank you. We will check and confirm the payment.';\n  } else if (ai.intent === 'stop') {\n    status = 'opted_out';\n    reply = 'Understood. We will stop automated reminders.';\n  } else if (ai.intent === 'dispute') status = 'disputed';\n}\nconst rec = { name: i.name, invoice: i.invoice, amount: i.amount, status,\n  date: status === 'promised' ? ai.date : null, message: i.message };\nstore.cases[i.invoice] = rec;\nreturn [{ json: { ...rec, reply } }];"
+      }
+    },
+    {
+      "id": "SendBack",
+      "name": "Send Back",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        0
+      ],
+      "parameters": {
+        "options": {}
+      }
+    },
+    {
+      "id": "EveryMorning",
+      "name": "Every Morning",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        240
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "OwnerDigest",
+      "name": "Owner Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        240
+      ],
+      "parameters": {
+        "jsCode": "const store = $getWorkflowStaticData('global');\nconst today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });\nconst due = Object.values(store.cases || {}).filter(c =>\n  ['needs_owner','disputed','verify_payment'].includes(c.status) ||\n  (c.status === 'promised' && c.date <= today));\nreturn [{ json: { today, count: due.length, summary: due.map(c =>\n  c.name + ' | ' + c.invoice + ' | Rs ' + c.amount + ' | ' + c.status + (c.date ? ' ' + c.date : '')).join('\\n') } }];"
+      }
+    }
+  ],
+  "connections": {
+    "Customer Reply": {
+      "main": [
+        [
+          {
+            "node": "Understand Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Understand Reply": {
+      "main": [
+        [
+          {
+            "node": "Decide and Save",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decide and Save": {
+      "main": [
+        [
+          {
+            "node": "Send Back",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Every Morning": {
+      "main": [
+        [
+          {
+            "node": "Owner Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "Asia/Kolkata"
+  }
+}

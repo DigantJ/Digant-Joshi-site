@@ -1,0 +1,19 @@
+{
+  "name": "digant-joshi-site",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portfolio of Digant Joshi: automation, AI and product.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start"
+  },
+  "dependencies": {
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "engines": {
+    "node": ">=20.9"
+  }
+}
