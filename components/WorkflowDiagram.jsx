@@ -36,6 +36,12 @@ function Icon({ name, color }) {
           />
         </g>
       )
+    case 'ai':
+      return (
+        <g {...line}>
+          <path d="M0 -10L2.5 -2.5L10 0L2.5 2.5L0 10L-2.5 2.5L-10 0L-2.5 -2.5Z" />
+        </g>
+      )
     case 'bolt':
       return (
         <g {...line}>

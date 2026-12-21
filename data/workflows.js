@@ -46,4 +46,22 @@ export const workflows = {
       ['wait', 'send'],
     ],
   },
+  promise: {
+    width: 560,
+    height: 300,
+    nodes: [
+      { id: 'reply', x: 32, y: 42, icon: 'bolt', accent: '#ff6d5a', lines: ['Customer', 'Reply'] },
+      { id: 'understand', x: 172, y: 42, icon: 'ai', lines: ['Understand', 'Reply'] },
+      { id: 'decide', x: 312, y: 42, icon: 'code', lines: ['Decide and', 'Save'] },
+      { id: 'back', x: 452, y: 42, icon: 'arrow', lines: ['Send Back'] },
+      { id: 'morning', x: 32, y: 182, icon: 'clock', accent: '#ff6d5a', lines: ['Every', 'Morning'] },
+      { id: 'digest', x: 172, y: 182, icon: 'code', lines: ['Owner', 'Digest'] },
+    ],
+    edges: [
+      ['reply', 'understand'],
+      ['understand', 'decide'],
+      ['decide', 'back'],
+      ['morning', 'digest'],
+    ],
+  },
 }

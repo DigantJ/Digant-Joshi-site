@@ -55,6 +55,14 @@ export const workCards = [
     visual: { type: 'workflow', diagram: 'cement', label: 'n8n workflow canvas for the cement pipe quote automation' },
   },
   {
+    href: '#cs-6',
+    color: '#c6e86f',
+    wide: true,
+    title: 'Promise-to-pay assistant',
+    tag: 'AI automation',
+    visual: { type: 'workflow', diagram: 'promise', label: 'n8n workflow canvas for the promise-to-pay assistant' },
+  },
+  {
     href: '#cs-3',
     color: '#b9a4ff',
     title: 'Hyperspectral analysis device',
@@ -122,8 +130,27 @@ export const caseStudies = [
     },
   },
   {
-    id: 'cs-3',
+    id: 'cs-6',
     num: '03',
+    kind: 'AI automation',
+    title: 'Promise-to-pay assistant',
+    question: 'How do you let AI read a customer’s reply without letting it decide anything about money?',
+    details: [
+      ['Problem', 'Chasing unpaid invoices means reading every reply, which can come in English, Hindi or Hinglish, noting what was promised and remembering to follow up.'],
+      ['Built', 'A webhook receives each reply. Claude only sorts it into promise, already paid, dispute, stop or unclear, and returns a date. Plain code makes the call: it acts only when confidence is high and the promised date is within 30 days. Partial payments and vague dates go to the owner, “already paid” is checked rather than trusted, and a request to stop ends the reminders. Every morning at 9 it builds a digest of the cases that need the owner.'],
+      ['Stack', 'n8n, Claude API (Haiku), Webhook, JavaScript'],
+    ],
+    links: [{ label: 'Workflow JSON', href: '/workflows/promise-to-pay.json', external: true }],
+    media: {
+      type: 'workflow',
+      diagram: 'promise',
+      label: 'n8n workflow canvas for the promise-to-pay assistant',
+      caption: 'Workflow canvas in n8n. Top: handling replies. Bottom: the morning digest.',
+    },
+  },
+  {
+    id: 'cs-3',
+    num: '04',
     kind: 'Research and patent application',
     title: 'Dual-branch hyperspectral device',
     question: 'How do you analyse hyperspectral images at the edge, in near real time, without losing spatial detail?',
@@ -146,7 +173,7 @@ export const caseStudies = [
   },
   {
     id: 'cs-4',
-    num: '04',
+    num: '05',
     kind: 'Product',
     title: 'TradingBot Pro',
     question: 'How do you show options chain data without making a trader leave the chart?',
@@ -167,7 +194,7 @@ export const caseStudies = [
   },
   {
     id: 'cs-5',
-    num: '05',
+    num: '06',
     kind: 'Data',
     title: 'Book Scraper and Viewer',
     question: 'How do you turn raw web pages into something people can search and use?',
